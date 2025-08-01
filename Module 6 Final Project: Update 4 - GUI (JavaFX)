@@ -1,0 +1,119 @@
+StudyPlannerGUI/
+├── Course.java
+├── Main.java               ← JavaFX main class with full GUI & events
+├── course_input_mockup.png
+└── course_output_mockup.png
+
+public class Course {
+    private String courseName;
+    private String instructorName;
+    private String schedule;
+
+    public Course(String courseName, String instructorName, String schedule) {
+        this.courseName = courseName;
+        this.instructorName = instructorName;
+        this.schedule = schedule;
+    }
+
+    public String getCourseName() {
+        return courseName;
+    }
+
+    public String getInstructorName() {
+        return instructorName;
+    }
+
+    public String getSchedule() {
+        return schedule;
+    }
+
+    @Override
+    public String toString() {
+        return "Course: " + courseName + "\n" +
+               "Instructor: " + instructorName + "\n" +
+               "Schedule: " + schedule;
+    }
+}
+
+
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+import javafx.geometry.Insets;
+
+public class Main extends Application {
+
+    // Declare fields globally for access in event handlers
+    private TextField courseField, instructorField, scheduleField;
+    private TextArea displayArea;
+    private Course currentCourse;
+
+    public static void main(String[] args) {
+        launch(args); // Launch JavaFX application
+    }
+
+    @Override
+    public void start(Stage primaryStage) {
+        primaryStage.setTitle("Study Planner - JavaFX");
+
+        // Input fields
+        Label courseLabel = new Label("Course Name:");
+        courseField = new TextField();
+        
+        Label instructorLabel = new Label("Instructor:");
+        instructorField = new TextField();
+        
+        Label scheduleLabel = new Label("Schedule:");
+        scheduleField = new TextField();
+
+        // Buttons
+        Button addButton = new Button("Add Course");
+        Button showButton = new Button("Show Details");
+
+        // Display area
+        displayArea = new TextArea();
+        displayArea.setEditable(false);
+
+        // Event 1: Add Course
+        addButton.setOnAction(e -> {
+            String course = courseField.getText();
+            String instructor = instructorField.getText();
+            String schedule = scheduleField.getText();
+
+            if (!course.isEmpty() && !instructor.isEmpty() && !schedule.isEmpty()) {
+                currentCourse = new Course(course, instructor, schedule);
+                displayArea.setText("Course added successfully!\nClick 'Show Details' to view.");
+            } else {
+                displayArea.setText("Please fill out all fields.");
+            }
+        });
+
+        // Event 2: Show Details
+        showButton.setOnAction(e -> {
+            if (currentCourse != null) {
+                displayArea.setText(currentCourse.toString());
+            } else {
+                displayArea.setText("No course added yet.");
+            }
+        });
+
+        // Layout setup
+        VBox root = new VBox(10);
+        root.setPadding(new Insets(15));
+        root.getChildren().addAll(
+            courseLabel, courseField,
+            instructorLabel, instructorField,
+            scheduleLabel, scheduleField,
+            new HBox(10, addButton, showButton),
+            displayArea
+        );
+
+        // Show the stage
+        Scene scene = new Scene(root, 400, 400);
+        primaryStage.setScene(scene);
+        primaryStage.show();
+    }
+}
+
